@@ -1,0 +1,10 @@
+Package: randaudit
+Title: Audit of Randomisation Schemes for Designed Experiments
+Version: 0.1.0
+Authors@R: person("Lunganlung", "P. G.", role = c("aut", "cre"), email = "227372907+lunganlungpg@users.noreply.github.com")
+Description: Checks whether a scheme that produces experimental layouts is valid
+    for the usual F test, by comparing the average treatment projection over many
+    drawn layouts with the projection expected under valid randomisation.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports: stats
