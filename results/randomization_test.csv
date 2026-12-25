@@ -1,0 +1,6 @@
+scheme,smallest_p,power
+complete blocks,0.005,0.937
+"1 optimal layout, renamed",1,0
+"10 elite layouts, renamed",0.06,0
+"100 elite layouts, renamed",0.005,0.573
+100 elite + symmetries,0.005,0.837

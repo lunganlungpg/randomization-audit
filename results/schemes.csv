@@ -1,0 +1,8 @@
+scheme,variance_vs_random,valid_p,worst_ratio,reference_ratio,ratio_smooth_field,f_test_level,partitions
+complete blocks,0.999,0.635,1.09,1.1,0.999,0.05,2000
+best of 20 random,0.848,0.005,1.38,1.09,0.782,0.0163,2000
+"1 optimal layout, renamed",0.764,0.005,inf,1.09,0.777,0.00975,1
+"10 elite layouts, renamed",0.768,0.005,8.34,1.1,0.747,0.00875,10
+"100 elite layouts, renamed",0.772,0.005,4.27,1.09,0.728,0.0065,100
+10 elite + symmetries,0.798,0.005,1.53,1.09,0.776,0.0123,72
+100 elite + symmetries,0.794,0.005,1.5,1.09,0.745,0.00875,817
