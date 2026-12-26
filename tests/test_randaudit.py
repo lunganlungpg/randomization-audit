@@ -115,3 +115,29 @@ def test_fixture_shared_with_r():
     expected = np.genfromtxt(HERE / "fixture_expected.csv", delimiter=",", names=True)
     assert r.worst_ratio == pytest.approx(float(expected["worst_ratio"]))
     assert r.distance == pytest.approx(float(expected["distance"]))
+
+
+def test_lost_plots_do_not_look_significant():
+    """One missing yield used to give the smallest possible p-value."""
+    rng = np.random.default_rng(4)
+    blocks = np.repeat(range(5), 4)
+    draw = A.complete_blocks(4, 5)
+    p = []
+    for _ in range(120):
+        d, y = draw(rng), rng.normal(size=20) + blocks
+        y[rng.choice(20, 2, replace=False)] = np.nan
+        p.append(A.randomization_test(d, y, draw, blocks, draws=99, rng=rng))
+    assert np.mean(np.array(p) <= 0.05) < 0.12  # the level holds
+    assert 0.4 < np.mean(p) < 0.6
+
+
+def test_leaving_out_a_plot_equals_deleting_it():
+    rng = np.random.default_rng(5)
+    blocks = np.repeat(range(5), 4)
+    d, y = A.complete_blocks(4, 5)(rng), rng.normal(size=20)
+    gap = y.copy()
+    gap[7] = np.nan
+    keep = np.arange(20) != 7
+    assert A.f_test(d, gap, blocks) == pytest.approx(A.f_test(d[keep], y[keep], blocks[keep]))
+    with pytest.raises(ValueError, match="degrees of freedom"):
+        A.f_test([0, 1, 0, 1], [1.0, 2, np.nan, np.nan], [0, 0, 1, 1])
