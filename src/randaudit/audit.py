@@ -170,9 +170,20 @@ def audit(
     )
 
 
+def _measured(d, y, blocks) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Which plots have a yield, their yields, and the block projection for them."""
+    y = np.asarray(y, float)
+    keep = np.isfinite(y)
+    Q = null_projection(np.asarray(blocks)[keep])
+    if round(np.trace(Q)) <= round(np.trace(treatment_projection(np.asarray(d)[keep], Q))):
+        raise ValueError("no degrees of freedom are left for the error")
+    return keep, y[keep], Q
+
+
 def f_test(d, y, blocks) -> float:
-    """p-value of the ordinary F test."""
-    Q = null_projection(blocks)
+    """p-value of the ordinary F test. Plots without a yield (NaN) are left out."""
+    keep, y, Q = _measured(d, y, blocks)
+    d = np.asarray(d)[keep]
     rt = round(np.trace(treatment_projection(d, Q)))
     return float(stats.f.sf(f_statistic(d, y, Q), rt, round(np.trace(Q)) - rt))
 
@@ -184,9 +195,13 @@ def randomization_test(
 
     The level is exact whatever the generator is, as long as it is the one really used. A
     generator with few essentially different layouts can never give a small p-value.
+
+    Plots without a yield (NaN) are left out of every redrawn layout. The level stays exact if
+    the same plots would have been lost under any other layout (hail, a broken fence), but not
+    if a treatment itself caused the loss.
     """
     rng = np.random.default_rng() if rng is None else rng
-    Q = null_projection(blocks)
-    f = f_statistic(d, y, Q)
-    other = [f_statistic(generator(rng), y, Q) for _ in range(draws)]
+    keep, y, Q = _measured(d, y, blocks)
+    f = f_statistic(np.asarray(d)[keep], y, Q)
+    other = [f_statistic(np.asarray(generator(rng))[keep], y, Q) for _ in range(draws)]
     return float((1 + np.sum(np.array(other) >= f * (1 - 1e-7))) / (draws + 1))
